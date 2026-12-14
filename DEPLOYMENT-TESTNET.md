@@ -12,3 +12,8 @@
 - Reproduce: `STELLAR=~/workspace/.tools/stellar bash scripts/demo.sh`
   (deploys a fresh contract each run; friendbot-funded identities)
 - Fetch.ai agent address (dev seed): `agent1qdwtw2unezgmx0zdmnecfkg6xp6dypls0kg5le4ts8dacefct76pxh9ltfp`
+- Job #1: lock 1 XLM, short deadline (ledger 6248908), seller never delivered -> refund, final status Refunded (15 Dec 2026 ~00:10 WIB)
+  - create: https://stellar.expert/explorer/testnet/tx/45d607f480b1b284a4897653ca7280df5fbadadf3e4296345c00ef0efbcae43d
+  - refund: https://stellar.expert/explorer/testnet/tx/9ebce1f588c95576461a0dce4b9430af45d99a4a435a6841c080524615be04d1
+  - Reproduce: `STELLAR=~/workspace/.tools/stellar bash scripts/refund_demo.sh`
+- Public demo page: https://stokacc989-lang.github.io/orbitpay-stellar/ (docs/index.html, GitHub Pages)

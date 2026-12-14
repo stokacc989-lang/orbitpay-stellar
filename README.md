@@ -1,5 +1,7 @@
 # OrbitPay — Escrow for Agent-to-Agent Payments
 
+Demo: https://stokacc989-lang.github.io/orbitpay-stellar/
+
 **Lock payment for a job, release on proof of delivery, auto-refund on timeout.**
 
 Agent payments today (x402/MPP style) pay upfront: if the hired agent never
@@ -40,7 +42,8 @@ Terminal states never transition again — double-release/refund impossible.
 ```bash
 cargo test                                  # contract tests
 cd agent && python3 -m unittest discover    # core + agent tests
-bash scripts/demo.sh                        # Stellar testnet demo
+bash scripts/demo.sh                        # Stellar testnet happy path
+bash scripts/refund_demo.sh                 # Stellar testnet refund path
 pip install uagents && python3 agent/merry_agent.py   # Fetch.ai agent
 ```
 

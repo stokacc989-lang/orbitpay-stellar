@@ -41,8 +41,15 @@ Terminal states never transition again — double-release/refund is impossible.<
 </ul></div>
 
 <div class="card"><h2>Try the agent</h2>
-<p>Fetch.ai agent address: <code>agent1qdwtw2unezgmx0zdmnecfkg6xp6dypls0kg5le4ts8dacefct76pxh9ltfp</code></p>
-<p>Send it chat commands (ASI:One / Agentverse once hosted, or run locally):</p>
+<p>Hosted Agentverse agent address: <code>agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz</code></p>
+<p>Chat with it on ASI:One: <a href="https://asi1.ai/ai/agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz">asi1.ai/ai/agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz</a></p>
+<p><strong>Honest label:</strong> the hosted agent is a demo state machine
+(<code>Open -&gt; Delivered -&gt; Released</code> / <code>Open -&gt; Refunded</code>).
+It does not broadcast Stellar transactions and does not enforce buyer/seller
+roles; on-chain settlement is proven separately by the Stellar testnet
+contract and transactions above. Running <code>agent/merry_agent.py</code>
+locally creates your own local agent address.</p>
+<p>Send the hosted agent chat commands:</p>
 <pre>help
 hire 1000000 24 write a haiku about escrow
 deliver 0 funds locked, proof delivered
@@ -62,8 +69,10 @@ pip install uagents &amp;&amp; python3 agent/merry_agent.py</pre></div>
 <li>Testnet only; no real funds, no mainnet deployment yet.</li>
 <li>The deliverable hash proves a deliverable exists and is unchanged — it does not judge
 quality. No dispute arbitration yet (roadmap: arbiter multisig, USDC escrow, x402 gateway).</li>
-<li>The Fetch.ai agent tracks jobs with the shared core; on-chain settlement is the Stellar
-contract. Wiring the agent to submit Stellar txs itself is the next step.</li>
+<li>The hosted Agentverse agent is a demo state machine only: it does not broadcast
+Stellar transactions or enforce buyer/seller roles. On-chain settlement is proven
+separately by the Stellar testnet contract above; wiring the agent to submit
+Stellar txs itself is the next step.</li>
 </ul>
 <p>Source: <a href="https://github.com/stokacc989-lang/orbitpay-stellar">github.com/stokacc989-lang/orbitpay-stellar</a></p></div>
 </body></html>

@@ -2,6 +2,15 @@
 
 Demo: https://stokacc989-lang.github.io/orbitpay-stellar/
 
+Hosted Agentverse agent: `agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz`
+— chat on ASI:One: https://asi1.ai/ai/agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz
+
+Honest label: the hosted agent is a demo state machine
+(`Open -> Delivered -> Released` / `Open -> Refunded`). It does not broadcast
+Stellar transactions and does not enforce buyer/seller roles; on-chain
+settlement is proven separately by the Stellar testnet contract. Running
+`agent/merry_agent.py` locally creates your own local agent address.
+
 **Lock payment for a job, release on proof of delivery, auto-refund on timeout.**
 
 Agent payments today (x402/MPP style) pay upfront: if the hired agent never
@@ -53,6 +62,7 @@ pip install uagents && python3 agent/merry_agent.py   # Fetch.ai agent
 - The deliverable hash proves a deliverable exists and is unchanged — it
   does not judge quality. No dispute arbitration yet (roadmap: arbiter
   multisig, USDC stablecoin escrow, x402 gateway).
-- The Fetch.ai agent tracks jobs with the shared core; on-chain settlement
-  is the Stellar contract. Wiring the agent to submit Stellar txs itself is
-  the next step.
+- The hosted Agentverse agent is a demo state machine only: it does not
+  broadcast Stellar transactions or enforce buyer/seller roles. On-chain
+  settlement is proven separately by the Stellar testnet contract; wiring
+  the agent to submit Stellar txs itself is the next step.

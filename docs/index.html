@@ -8,9 +8,66 @@ h1{font-size:2rem;margin-bottom:.2rem}.tag{color:#555}
 code,pre{background:#f2f3f5;border-radius:6px}code{padding:.1em .35em;word-break:break-all}
 pre{padding:1rem;overflow-x:auto}.card{border:1px solid #ddd;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
 a{color:#0b5cad}.ok{color:#137333;font-weight:600}
+.cta{display:inline-block;background:#0b5cad;color:#fff;font-weight:700;padding:.8rem 1.4rem;border-radius:10px;text-decoration:none;font-size:1.05rem}
+button{background:#0b5cad;color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;margin:.25rem .25rem .25rem 0;cursor:pointer;font-size:1rem}
+button:disabled{background:#9db8cc;cursor:not-allowed}button.alt{background:#fff;color:#0b5cad;border:1px solid #0b5cad}
+#demo-state{font-weight:700}#demo-log{background:#14181f;color:#d7f0d7;min-height:5.5rem;white-space:pre-wrap}
+.step{opacity:.45}.step.on{opacity:1;font-weight:700}
 </style></head><body>
-<h1>OrbitPay Escrow Agent</h1>
+<h1>OrbitPay Escrow Agent <small>v2</small></h1>
 <p class="tag"><strong>Lock payment for a job, release on proof of delivery, auto-refund on timeout.</strong></p>
+<p><a class="cta" href="#try">▶ Try it — guided 60-second demo</a></p>
+<p class="tag">v2, shipped from tester feedback: one Try-it path first, proof details below.
+No sign-up, no wallet, no real funds — the guided demo runs in this page.</p>
+
+<div class="card" id="try"><h2>Try it: hire → deliver → release</h2>
+<p><span class="step" id="s1">1. Hire &amp; lock funds</span> →
+<span class="step" id="s2">2. Seller delivers proof</span> →
+<span class="step" id="s3">3. Release (or refund)</span></p>
+<p>Job: <em>“write a haiku about escrow”</em> · amount <strong>1 test XLM</strong> ·
+state: <span id="demo-state">Not started</span></p>
+<p>
+<button id="b-hire">1. Hire &amp; lock 1 test XLM</button>
+<button id="b-deliver" disabled>2. Deliver proof</button>
+<button id="b-release" disabled>3. Release payment</button>
+<button id="b-refund" class="alt" disabled>…or deadline passes → refund</button>
+<button id="b-reset" class="alt">Reset</button>
+</p>
+<pre id="demo-log">Press “1. Hire” to start. This in-page demo mirrors the contract
+state machine (Open → Delivered → Released / Open → Refunded);
+it moves no funds. The same flow on Stellar testnet is proven below.</pre>
+<p>Prefer chat? The same commands work on the hosted agent —
+<a href="https://asi1.ai/ai/agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz">open it on ASI:One</a>
+and send <code>help</code>. If that link hits a security checkpoint, finish
+the guided demo above instead — it covers the full hire-to-release flow.</p>
+</div>
+<script>
+(function(){
+var state="none",log=document.getElementById("demo-log"),st=document.getElementById("demo-state");
+var b={hire:document.getElementById("b-hire"),deliver:document.getElementById("b-deliver"),
+release:document.getElementById("b-release"),refund:document.getElementById("b-refund")};
+function say(m){log.textContent+= "\n"+m;}
+function render(label,step){
+ st.textContent=label;
+ [1,2,3].forEach(function(n){document.getElementById("s"+n).className="step"+(n===step?" on":"");});
+ b.hire.disabled=state!=="none";
+ b.deliver.disabled=state!=="open";
+ b.release.disabled=state!=="delivered";
+ b.refund.disabled=state!=="open";
+}
+b.hire.onclick=function(){state="open";log.textContent="Job #demo created: 1 test XLM locked in escrow. Seller cannot take it yet; buyer cannot claw it back before the deadline.";
+ say("State: Open");render("Open — funds locked",2);};
+b.deliver.onclick=function(){state="delivered";say("Seller delivered proof (hash anchored). Funds still locked until buyer releases.");
+ say("State: Delivered");render("Delivered — awaiting release",3);};
+b.release.onclick=function(){state="released";say("Buyer released: seller paid 1 test XLM. Terminal state — a second release is impossible.");
+ say("State: Released ✓ Demo complete. Reset to try the refund path.");render("Released ✓",3);};
+b.refund.onclick=function(){state="refunded";say("Deadline passed with no delivery: buyer refunded 1 test XLM automatically. Terminal state.");
+ say("State: Refunded ✓ Demo complete. Reset to try the release path.");render("Refunded ✓",3);};
+document.getElementById("b-reset").onclick=function(){state="none";
+ log.textContent="Reset. Press “1. Hire” to start again.";render("Not started",1);};
+render("Not started",1);
+})();
+</script>
 <p>Agent payments today pay upfront: if the hired agent never delivers, the buyer eats the loss.
 OrbitPay adds buyer protection — and seller protection too: if the buyer goes silent after
 delivery, the seller claims after a grace period. One shared escrow core, two rails:
@@ -26,7 +83,10 @@ buyer  release()                                seller paid
 <p>State machine: <code>Open -&gt; Delivered -&gt; Released</code>, <code>Open -&gt; Refunded</code>.
 Terminal states never transition again — double-release/refund is impossible.</p></div>
 
-<div class="card"><h2>Live on Stellar testnet <span class="ok">(verified)</span></h2>
+<div class="card"><h2>Proof: live on Stellar testnet <span class="ok">(verified)</span></h2>
+<p>Job #0 locked → delivered → <strong>released</strong>; Job #1 never delivered →
+<strong>refunded</strong> after deadline. Expand for contract + transaction links.</p>
+<details><summary>Contract &amp; transaction proof</summary>
 <p>Contract: <a href="https://stellar.expert/explorer/testnet/contract/CAPVT35APRDXYLWKTAWUVHPAF32PL2VQDL664H26UZ25EJSW4HJXF3ZH"><code>CAPVT35APRDXYLWKTAWUVHPAF32PL2VQDL664H26UZ25EJSW4HJXF3ZH</code></a></p>
 <p><strong>Job #0 — happy path, 1 XLM locked → delivered → released:</strong></p>
 <ul>
@@ -38,7 +98,7 @@ Terminal states never transition again — double-release/refund is impossible.<
 <ul>
 <li><a href="https://stellar.expert/explorer/testnet/tx/45d607f480b1b284a4897653ca7280df5fbadadf3e4296345c00ef0efbcae43d">create_job tx (short deadline)</a></li>
 <li><a href="https://stellar.expert/explorer/testnet/tx/9ebce1f588c95576461a0dce4b9430af45d99a4a435a6841c080524615be04d1">refund tx</a></li>
-</ul></div>
+</ul></details></div>
 
 <div class="card"><h2>Try the agent</h2>
 <p>Hosted Agentverse agent address: <code>agent1q2fcvuh9f794ed0vdaxycwmkkp3g9dcvnn3ftsrps6wvhuags5uh6qpjwgz</code></p>

@@ -14,25 +14,32 @@ button:disabled{background:#9db8cc;cursor:not-allowed}button.alt{background:#fff
 #demo-state{font-weight:700}#demo-log{background:#14181f;color:#d7f0d7;min-height:5.5rem;white-space:pre-wrap}
 .step{opacity:.45}.step.on{opacity:1;font-weight:700}
 </style></head><body>
-<h1>OrbitPay Escrow Agent <small>v2</small></h1>
+<h1>OrbitPay Escrow Agent <small>v3</small></h1>
 <p class="tag"><strong>Lock payment for a job, release on proof of delivery, auto-refund on timeout.</strong></p>
 <p><a class="cta" href="#try">▶ Try it — guided 60-second demo</a></p>
-<p class="tag">v2, shipped from tester feedback: one Try-it path first, proof details below.
+<p class="tag">v3, shipped from tester feedback: the refund/dispute path is now a
+first-class button next to release, and finishing either path shows the real
+Stellar testnet transaction ID + explorer link for that same flow below.
 No sign-up, no wallet, no real funds — the guided demo runs in this page.</p>
 
-<div class="card" id="try"><h2>Try it: hire → deliver → release</h2>
+<div class="card" id="try"><h2>Try it: hire → deliver → release, or no proof → refund</h2>
 <p><span class="step" id="s1">1. Hire &amp; lock funds</span> →
 <span class="step" id="s2">2. Seller delivers proof</span> →
-<span class="step" id="s3">3. Release (or refund)</span></p>
+<span class="step" id="s3">3. Release — or refund if no proof</span></p>
 <p>Job: <em>“write a haiku about escrow”</em> · amount <strong>1 test XLM</strong> ·
 state: <span id="demo-state">Not started</span></p>
+<p><strong>Two endings, both tryable:</strong> if proof arrives, release pays the
+seller. If proof never arrives by the deadline, the refund/dispute path returns
+the locked funds to the buyer — try it by hiring, then pressing the refund
+button instead of delivering.</p>
 <p>
 <button id="b-hire">1. Hire &amp; lock 1 test XLM</button>
 <button id="b-deliver" disabled>2. Deliver proof</button>
-<button id="b-release" disabled>3. Release payment</button>
-<button id="b-refund" class="alt" disabled>…or deadline passes → refund</button>
+<button id="b-release" disabled>3a. Release payment</button>
+<button id="b-refund" disabled>3b. No proof by deadline → refund / dispute</button>
 <button id="b-reset" class="alt">Reset</button>
 </p>
+<p id="demo-proof" hidden></p>
 <pre id="demo-log">Press “1. Hire” to start. This in-page demo mirrors the contract
 state machine (Open → Delivered → Released / Open → Refunded);
 it moves no funds. The same flow on Stellar testnet is proven below.</pre>
@@ -43,7 +50,18 @@ the guided demo above instead — it covers the full hire-to-release flow.</p>
 </div>
 <script>
 (function(){
-var state="none",log=document.getElementById("demo-log"),st=document.getElementById("demo-state");
+var state="none",log=document.getElementById("demo-log"),st=document.getElementById("demo-state"),
+proof=document.getElementById("demo-proof");
+var RELEASE_TX="0f6d40faace2766acfd7341e986d112b70f04b9a10f8ba09fec3c8fd71546d47",
+REFUND_TX="9ebce1f588c95576461a0dce4b9430af45d99a4a435a6841c080524615be04d1";
+function showProof(kind,tx){
+ proof.hidden=false;
+ proof.innerHTML="Verify this exact flow on Stellar testnet — "+kind+
+ " transaction ID: <a href=\"https://stellar.expert/explorer/testnet/tx/"+tx+
+ "\"><code>"+tx+"</code></a> (opens stellar.expert explorer). "+
+ "The in-page demo above moves no funds, so it mints no tx of its own; "+
+ "this is the real on-chain proof of the same state transition.";
+}
 var b={hire:document.getElementById("b-hire"),deliver:document.getElementById("b-deliver"),
 release:document.getElementById("b-release"),refund:document.getElementById("b-refund")};
 function say(m){log.textContent+= "\n"+m;}
@@ -55,15 +73,17 @@ function render(label,step){
  b.release.disabled=state!=="delivered";
  b.refund.disabled=state!=="open";
 }
-b.hire.onclick=function(){state="open";log.textContent="Job #demo created: 1 test XLM locked in escrow. Seller cannot take it yet; buyer cannot claw it back before the deadline.";
- say("State: Open");render("Open — funds locked",2);};
+b.hire.onclick=function(){state="open";proof.hidden=true;log.textContent="Job #demo created: 1 test XLM locked in escrow. Seller cannot take it yet; buyer cannot claw it back before the deadline.";
+ say("State: Open — deliver proof, or let the deadline pass and use the refund/dispute button.");render("Open — funds locked",2);};
 b.deliver.onclick=function(){state="delivered";say("Seller delivered proof (hash anchored). Funds still locked until buyer releases.");
  say("State: Delivered");render("Delivered — awaiting release",3);};
 b.release.onclick=function(){state="released";say("Buyer released: seller paid 1 test XLM. Terminal state — a second release is impossible.");
- say("State: Released ✓ Demo complete. Reset to try the refund path.");render("Released ✓",3);};
-b.refund.onclick=function(){state="refunded";say("Deadline passed with no delivery: buyer refunded 1 test XLM automatically. Terminal state.");
- say("State: Refunded ✓ Demo complete. Reset to try the release path.");render("Refunded ✓",3);};
-document.getElementById("b-reset").onclick=function(){state="none";
+ say("State: Released ✓ Demo complete. Transaction ID + explorer link below. Reset to try the refund path.");
+ showProof("release",RELEASE_TX);render("Released ✓",3);};
+b.refund.onclick=function(){state="refunded";say("Deadline passed with no proof delivered: buyer refunded 1 test XLM via the refund/dispute path. Terminal state — seller cannot claim it after refund.");
+ say("State: Refunded ✓ Demo complete. Transaction ID + explorer link below. Reset to try the release path.");
+ showProof("refund",REFUND_TX);render("Refunded ✓",3);};
+document.getElementById("b-reset").onclick=function(){state="none";proof.hidden=true;
  log.textContent="Reset. Press “1. Hire” to start again.";render("Not started",1);};
 render("Not started",1);
 })();
@@ -86,6 +106,8 @@ Terminal states never transition again — double-release/refund is impossible.<
 <div class="card"><h2>Proof: live on Stellar testnet <span class="ok">(verified)</span></h2>
 <p>Job #0 locked → delivered → <strong>released</strong>; Job #1 never delivered →
 <strong>refunded</strong> after deadline. Expand for contract + transaction links.</p>
+<pre>Job #0  ● lock ─── ● deliver ─── ● release   (seller paid)
+Job #1  ● lock ─── ○ no proof ── ● refund    (buyer repaid)</pre>
 <details><summary>Contract &amp; transaction proof</summary>
 <p>Contract: <a href="https://stellar.expert/explorer/testnet/contract/CAPVT35APRDXYLWKTAWUVHPAF32PL2VQDL664H26UZ25EJSW4HJXF3ZH"><code>CAPVT35APRDXYLWKTAWUVHPAF32PL2VQDL664H26UZ25EJSW4HJXF3ZH</code></a></p>
 <p><strong>Job #0 — happy path, 1 XLM locked → delivered → released:</strong></p>
